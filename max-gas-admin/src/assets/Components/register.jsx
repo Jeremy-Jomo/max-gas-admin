@@ -12,53 +12,58 @@ function Register() {
     >
       <div
         className="card shadow-lg border-0 w-100"
-        style={{ maxWidth: "540px", borderRadius: "20px" }}
+        style={{ maxWidth: "420px", borderRadius: "20px" }}
       >
         {/* Card Header */}
         <div
-          className="card-header text-white text-center py-5"
+          className="card-header text-white text-center py-3"
           style={{ backgroundColor: "#3166eb", borderRadius: "20px 20px 0 0" }}
         >
-          <h2 className="mb-0 fw-bold fs-2">Create Account</h2>
-          <p className="mb-0 mt-2 opacity-75">
+          <h2 className="mb-0 fw-bold fs-4">Create Account</h2>
+          <p className="mb-0 mt-1 opacity-75 small">
             Fill in the details to register
           </p>
         </div>
 
         {/* Card Body */}
-        <div className="card-body px-5 py-4 bg-white">
+        <div className="card-body px-4 py-3 bg-white">
           <Formik
             initialValues={{
-              full_name: "",
+              first_name: "",
+              last_name: "",
               password: "",
+              confirm_password: "",
               id_number: "",
               phone: "",
+              email: "",
               region: "",
               location_name: "",
               role: "AGENT",
-              // Agent fields
               shop_account_number: "",
               shop_location: "",
-              // Driver fields
               vehicle_number_plate: "",
             }}
             validationSchema={Yup.object({
-              full_name: Yup.string().required("Full name is required"),
+              first_name: Yup.string().required("First name is required"),
+              last_name: Yup.string().required("Last name is required"),
               password: Yup.string()
                 .min(6, "Password must be at least 6 characters")
                 .required("Password is required"),
-              // id_number is a CharField on the backend
+              confirm_password: Yup.string()
+                .oneOf([Yup.ref("password")], "Passwords must match")
+                .required("Confirm password is required"),
               id_number: Yup.string().required("ID number is required"),
-              // phone: optional + prefix, 9–15 digits
               phone: Yup.string()
                 .required("Phone number is required")
                 .matches(
                   /^\+?\d{9,15}$/,
                   "Phone must be 9–15 digits, optionally starting with +",
                 ),
+              email: Yup.string()
+                .email("Invalid email format")
+                .required("Email is required"),
               region: Yup.string(),
               location_name: Yup.string(),
-              // Agent-only
               shop_account_number: Yup.string().when("role", {
                 is: "AGENT",
                 then: (schema) =>
@@ -68,7 +73,6 @@ function Register() {
                 is: "AGENT",
                 then: (schema) => schema.required("Shop location is required"),
               }),
-              // Driver-only
               vehicle_number_plate: Yup.string().when("role", {
                 is: "DRIVER",
                 then: (schema) =>
@@ -77,43 +81,64 @@ function Register() {
             })}
             onSubmit={(values, { resetForm }) => {
               console.log("Form Data:", values);
+              // TODO: Add API call here
               resetForm();
               setSelectedRole("AGENT");
               alert("Registration Successful");
             }}
+            enableReinitialize={true}
           >
             {({ setFieldValue }) => (
               <Form noValidate>
-                {/* Full Name */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold text-secondary small text-uppercase">
-                    Full Name
-                  </label>
-                  <Field
-                    type="text"
-                    name="full_name"
-                    className="form-control form-control-lg"
-                    placeholder="John Doe"
-                    style={{ borderRadius: "12px" }}
-                  />
-                  <ErrorMessage
-                    name="full_name"
-                    component="div"
-                    className="text-danger small mt-1"
-                  />
+                {/* first_name & last_name */}
+                <div className="row g-2 mb-2">
+                  <div className="col-6">
+                    <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
+                      First Name
+                    </label>
+                    <Field
+                      type="text"
+                      name="first_name"
+                      className="form-control form-control-sm"
+                      placeholder="John"
+                      style={{ borderRadius: "8px" }}
+                    />
+                    <ErrorMessage
+                      name="first_name"
+                      component="div"
+                      className="text-danger small mt-1"
+                    />
+                  </div>
+                  <div className="col-6">
+                    <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
+                      Last Name
+                    </label>
+                    <Field
+                      type="text"
+                      name="last_name"
+                      className="form-control form-control-sm"
+                      placeholder="Doe"
+                      style={{ borderRadius: "8px" }}
+                    />
+                    <ErrorMessage
+                      name="last_name"
+                      component="div"
+                      className="text-danger small mt-1"
+                    />
+                  </div>
                 </div>
 
                 {/* Password */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold text-secondary small text-uppercase">
+                <div className="mb-2">
+                  <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                     Password
                   </label>
                   <Field
                     type="password"
                     name="password"
-                    className="form-control form-control-lg"
+                    className="form-control form-control-sm"
                     placeholder="Min. 6 characters"
-                    style={{ borderRadius: "12px" }}
+                    style={{ borderRadius: "8px" }}
                   />
                   <ErrorMessage
                     name="password"
@@ -122,19 +147,37 @@ function Register() {
                   />
                 </div>
 
-                {/* ID Number & Phone side by side */}
-                <div className="row g-3 mb-3">
+                {/* Confirm Password */}
+                <div className="mb-2">
+                  <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
+                    Confirm Password
+                  </label>
+                  <Field
+                    type="password"
+                    name="confirm_password"
+                    className="form-control form-control-sm"
+                    placeholder="Re-enter password"
+                    style={{ borderRadius: "8px" }}
+                  />
+                  <ErrorMessage
+                    name="confirm_password"
+                    component="div"
+                    className="text-danger small mt-1"
+                  />
+                </div>
+
+                {/* ID Number & Phone */}
+                <div className="row g-2 mb-2">
                   <div className="col-6">
-                    <label className="form-label fw-semibold text-secondary small text-uppercase">
+                    <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                       ID Number
                     </label>
-                    {/* CharField on backend — use type="text" */}
                     <Field
                       type="text"
                       name="id_number"
-                      className="form-control form-control-lg"
+                      className="form-control form-control-sm"
                       placeholder="National ID"
-                      style={{ borderRadius: "12px" }}
+                      style={{ borderRadius: "8px" }}
                     />
                     <ErrorMessage
                       name="id_number"
@@ -143,16 +186,15 @@ function Register() {
                     />
                   </div>
                   <div className="col-6">
-                    <label className="form-label fw-semibold text-secondary small text-uppercase">
+                    <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                       Phone
                     </label>
-                    {/* E.164-ish: +2547XXXXXXXX */}
                     <Field
                       type="text"
                       name="phone"
-                      className="form-control form-control-lg"
+                      className="form-control form-control-sm"
                       placeholder="+2547XXXXXXXX"
-                      style={{ borderRadius: "12px" }}
+                      style={{ borderRadius: "8px" }}
                     />
                     <ErrorMessage
                       name="phone"
@@ -162,18 +204,37 @@ function Register() {
                   </div>
                 </div>
 
-                {/* Region & Location Name side by side */}
-                <div className="row g-3 mb-3">
+                {/* Email */}
+                <div className="col-6 mb-2">
+                  <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
+                    Email
+                  </label>
+                  <Field
+                    type="email"
+                    name="email"
+                    className="form-control form-control-sm"
+                    placeholder="user@example.com"
+                    style={{ borderRadius: "8px" }}
+                  />
+                  <ErrorMessage
+                    name="email"
+                    component="div"
+                    className="text-danger small mt-1"
+                  />
+                </div>
+
+                {/* Region & Location Name */}
+                <div className="row g-2 mb-2">
                   <div className="col-6">
-                    <label className="form-label fw-semibold text-secondary small text-uppercase">
+                    <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                       Region
                     </label>
                     <Field
                       type="text"
                       name="region"
-                      className="form-control form-control-lg"
+                      className="form-control form-control-sm"
                       placeholder="e.g. Nairobi"
-                      style={{ borderRadius: "12px" }}
+                      style={{ borderRadius: "8px" }}
                     />
                     <ErrorMessage
                       name="region"
@@ -182,15 +243,15 @@ function Register() {
                     />
                   </div>
                   <div className="col-6">
-                    <label className="form-label fw-semibold text-secondary small text-uppercase">
+                    <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                       Location Name
                     </label>
                     <Field
                       type="text"
                       name="location_name"
-                      className="form-control form-control-lg"
+                      className="form-control form-control-sm"
                       placeholder="e.g. Westlands"
-                      style={{ borderRadius: "12px" }}
+                      style={{ borderRadius: "8px" }}
                     />
                     <ErrorMessage
                       name="location_name"
@@ -200,21 +261,21 @@ function Register() {
                   </div>
                 </div>
 
-                {/* Role — uppercase values to match Django TextChoices */}
-                <div className="mb-3">
-                  <label className="form-label fw-semibold text-secondary small text-uppercase">
+                {/* Role */}
+                <div className="mb-2">
+                  <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                     Role
                   </label>
                   <Field
                     as="select"
                     name="role"
-                    className="form-select form-select-lg"
+                    className="form-select form-select-sm"
                     value={selectedRole}
                     onChange={(e) => {
                       setSelectedRole(e.target.value);
                       setFieldValue("role", e.target.value);
                     }}
-                    style={{ borderRadius: "12px" }}
+                    style={{ borderRadius: "8px" }}
                   >
                     <option value="AGENT">Agent</option>
                     <option value="DRIVER">Driver</option>
@@ -226,29 +287,29 @@ function Register() {
                 {/* Agent-only fields */}
                 {selectedRole === "AGENT" && (
                   <div
-                    className="mb-3 p-3"
+                    className="mb-2 p-2"
                     style={{
                       backgroundColor: "#eef3ff",
                       border: "1px solid #3166eb",
-                      borderRadius: "14px",
+                      borderRadius: "10px",
                     }}
                   >
                     <p
-                      className="fw-semibold small text-uppercase mb-3"
+                      className="fw-semibold small text-uppercase mb-2"
                       style={{ color: "#3166eb" }}
                     >
                       Agent Details
                     </p>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold text-secondary small text-uppercase">
+                    <div className="mb-2">
+                      <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                         Shop Account Number
                       </label>
                       <Field
                         type="text"
                         name="shop_account_number"
-                        className="form-control form-control-lg"
+                        className="form-control form-control-sm"
                         placeholder="e.g. ACC-00123"
-                        style={{ borderRadius: "12px" }}
+                        style={{ borderRadius: "8px" }}
                       />
                       <ErrorMessage
                         name="shop_account_number"
@@ -257,15 +318,15 @@ function Register() {
                       />
                     </div>
                     <div className="mb-0">
-                      <label className="form-label fw-semibold text-secondary small text-uppercase">
+                      <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                         Shop Location
                       </label>
                       <Field
                         type="text"
                         name="shop_location"
-                        className="form-control form-control-lg"
+                        className="form-control form-control-sm"
                         placeholder="e.g. Westlands, Nairobi"
-                        style={{ borderRadius: "12px" }}
+                        style={{ borderRadius: "8px" }}
                       />
                       <ErrorMessage
                         name="shop_location"
@@ -279,29 +340,29 @@ function Register() {
                 {/* Driver-only fields */}
                 {selectedRole === "DRIVER" && (
                   <div
-                    className="mb-3 p-3"
+                    className="mb-2 p-2"
                     style={{
                       backgroundColor: "#fff5e6",
                       border: "1px solid #fd7e14",
-                      borderRadius: "14px",
+                      borderRadius: "10px",
                     }}
                   >
                     <p
-                      className="fw-semibold small text-uppercase mb-3"
+                      className="fw-semibold small text-uppercase mb-2"
                       style={{ color: "#fd7e14" }}
                     >
                       Driver Details
                     </p>
                     <div className="mb-0">
-                      <label className="form-label fw-semibold text-secondary small text-uppercase">
+                      <label className="form-label fw-semibold text-secondary small text-uppercase mb-1">
                         Vehicle Number Plate
                       </label>
                       <Field
                         type="text"
                         name="vehicle_number_plate"
-                        className="form-control form-control-lg"
+                        className="form-control form-control-sm"
                         placeholder="e.g. KCA 123A"
-                        style={{ borderColor: "#fd7e14", borderRadius: "12px" }}
+                        style={{ borderColor: "#fd7e14", borderRadius: "8px" }}
                       />
                       <ErrorMessage
                         name="vehicle_number_plate"
@@ -313,16 +374,16 @@ function Register() {
                 )}
 
                 {/* Submit */}
-                <div className="d-grid mt-4">
+                <div className="d-grid mt-3">
                   <button
                     type="submit"
-                    className="btn btn-lg fw-bold text-white"
+                    className="btn fw-bold text-white"
                     style={{
                       backgroundColor: "#fd7e14",
                       border: "none",
-                      borderRadius: "12px",
-                      padding: "14px",
-                      fontSize: "1.1rem",
+                      borderRadius: "10px",
+                      padding: "10px",
+                      fontSize: "1rem",
                     }}
                     onMouseOver={(e) =>
                       (e.target.style.backgroundColor = "#e06b00")
@@ -341,7 +402,7 @@ function Register() {
 
         {/* Card Footer */}
         <div
-          className="card-footer text-center py-3"
+          className="card-footer text-center py-2 small"
           style={{
             backgroundColor: "#f8f9ff",
             borderTop: "1px solid #e0e7ff",
