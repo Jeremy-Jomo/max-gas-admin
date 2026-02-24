@@ -57,10 +57,11 @@ export default function StockLedgerPage() {
           <select className="form-select form-select-sm" value={filters.reason}
             onChange={(e) => setFilters({ ...filters, reason: e.target.value })}>
             <option value="">All</option>
-            <option value="ISSUE">Issue</option>
-            <option value="DELIVERY">Delivery</option>
-            <option value="SALE">Sale</option>
-            <option value="RETURN">Return</option>
+            <option value="DELIVERY_IN">Delivery in</option>
+            <option value="SALE_RESERVED">Sale reserved</option>
+            <option value="SALE_RESERVATION_CANCELLED">Sale reservation cancelled</option>
+            <option value="SALE_RELEASED">Sale released</option>
+            <option value="EMPTY_RETURN">Empty return</option>
             <option value="ADJUSTMENT">Adjustment</option>
           </select>
         </div>

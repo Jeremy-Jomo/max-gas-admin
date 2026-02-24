@@ -15,9 +15,11 @@ const sections = [
   {
     title: "Operations",
     links: [
+      { to: "/reports", label: "Reports" },
       { to: "/sales", label: "Sales" },
       { to: "/payments", label: "Payments" },
       { to: "/deliveries", label: "Deliveries" },
+      { to: "/commissions", label: "Commissions" },
     ],
   },
   {
@@ -27,12 +29,16 @@ const sections = [
       { to: "/inventory/ledger", label: "Stock Ledger" },
       { to: "/inventory/tokens", label: "Tokens" },
       { to: "/inventory/issue", label: "Issue Tokens" },
+      { to: "/inventory/issue-driver-stock", label: "Issue Driver Stock" },
+      { to: "/inventory/low-stock", label: "Low Stock" },
     ],
   },
   {
     title: "Settings",
     links: [
       { to: "/loyalty", label: "Loyalty Settings" },
+      { to: "/settings/emergency-contacts", label: "Emergency Contacts" },
+      { to: "/settings/agent-overrides", label: "Agent Overrides" },
     ],
   },
 ];
@@ -42,7 +48,7 @@ export default function Sidebar() {
 
   return (
     <div
-      className="d-flex flex-column vh-100 text-white p-3"
+      className="app-sidebar d-flex flex-column vh-100 text-white p-3"
       style={{ width: 250, backgroundColor: "#3166eb", flexShrink: 0, overflowY: "auto" }}
     >
       <h5 className="fw-bold mb-4 px-2">Max Gas Admin</h5>

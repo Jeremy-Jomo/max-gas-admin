@@ -102,7 +102,7 @@ export default function PaymentsPage() {
                     <td className="small">{t.sale_id ?? t.sale}</td>
                     <td className="small">{t.agent_phone}</td>
                     <td className="small">{t.payer_phone}</td>
-                    <td className="small">{Number(t.amount).toLocaleString()}</td>
+                    <td className="small">{Number(t.amount_kes ?? t.amount ?? 0).toLocaleString()}</td>
                     <td className="small">{t.mpesa_receipt ?? t.receipt_number ?? "—"}</td>
                     <td>
                       <span className={`badge ${STATUS_BADGE[t.status] ?? "bg-secondary"}`}>{t.status}</span>

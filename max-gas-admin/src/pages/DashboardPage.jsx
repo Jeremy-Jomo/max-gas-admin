@@ -29,7 +29,7 @@ export default function DashboardPage() {
     { label: "Drivers", value: stats.users_by_role?.DRIVER ?? 0, color: "#fd7e14" },
     { label: "Customers", value: stats.users_by_role?.CUSTOMER ?? 0, color: "#6f42c1" },
     { label: "Sales Today", value: stats.sales_today ?? 0, color: "#0dcaf0" },
-    { label: "Revenue Today (KES)", value: stats.revenue_today ?? 0, color: "#dc3545" },
+    { label: "Revenue Today (KES)", value: stats.revenue_paid_today_kes ?? 0, color: "#dc3545" },
   ];
 
   return (

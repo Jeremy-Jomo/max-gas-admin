@@ -20,9 +20,9 @@ export default function LoyaltySettingsPage() {
   }
 
   function updateRate(index, field, value) {
-    const rates = [...(settings.per_product_rates ?? [])];
+    const rates = [...(settings.rates ?? [])];
     rates[index] = { ...rates[index], [field]: value };
-    setSettings({ ...settings, per_product_rates: rates });
+    setSettings({ ...settings, rates });
   }
 
   function updateLinearRule(field, value) {
@@ -38,7 +38,29 @@ export default function LoyaltySettingsPage() {
     setSuccess("");
     setSaving(true);
     try {
-      const data = await updateLoyaltySettings(settings);
+      const payload = {
+        point_value_kes:
+          settings.point_value_kes === "" || settings.point_value_kes == null
+            ? null
+            : Number(settings.point_value_kes),
+        linear_rule: settings.linear_rule
+          ? {
+              base_amount_kes: Number(settings.linear_rule.base_amount_kes ?? 1),
+              commission_kes: Number(settings.linear_rule.commission_kes ?? 0),
+              points: Number(settings.linear_rule.points ?? 0),
+            }
+          : null,
+        rates: (settings.rates ?? []).map((r) => ({
+          product_sku: r.product_sku,
+          customer_points_award: Number(r.customer_points_award ?? 0),
+          agent_commission_kes: Number(r.agent_commission_kes ?? 0),
+          is_active: Boolean(r.is_active ?? true),
+        })),
+      };
+      if (payload.point_value_kes == null) delete payload.point_value_kes;
+      if (!payload.linear_rule) delete payload.linear_rule;
+
+      const data = await updateLoyaltySettings(payload);
       setSettings(data);
       setSuccess("Settings saved successfully.");
     } catch (err) {
@@ -85,7 +107,7 @@ export default function LoyaltySettingsPage() {
           </div>
 
           {/* Per-Product Rates */}
-          {settings.per_product_rates && settings.per_product_rates.length > 0 && (
+          {settings.rates && settings.rates.length > 0 && (
             <div className="card border-0 shadow-sm mb-4" style={{ borderRadius: "14px" }}>
               <div className="card-body p-4">
                 <h6 className="fw-semibold mb-3">Per-Product Rates</h6>
@@ -100,13 +122,13 @@ export default function LoyaltySettingsPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {settings.per_product_rates.map((rate, i) => (
+                      {settings.rates.map((rate, i) => (
                         <tr key={i}>
                           <td className="small">{rate.product_sku}</td>
                           <td>
                             <input type="number" className="form-control form-control-sm" style={{ maxWidth: 100 }}
-                              value={rate.customer_points ?? ""}
-                              onChange={(e) => updateRate(i, "customer_points", Number(e.target.value))} />
+                              value={rate.customer_points_award ?? ""}
+                              onChange={(e) => updateRate(i, "customer_points_award", Number(e.target.value))} />
                           </td>
                           <td>
                             <input type="number" step="0.01" className="form-control form-control-sm" style={{ maxWidth: 120 }}
@@ -115,8 +137,8 @@ export default function LoyaltySettingsPage() {
                           </td>
                           <td>
                             <div className="form-check form-switch">
-                              <input className="form-check-input" type="checkbox" checked={rate.active ?? true}
-                                onChange={(e) => updateRate(i, "active", e.target.checked)} />
+                              <input className="form-check-input" type="checkbox" checked={rate.is_active ?? true}
+                                onChange={(e) => updateRate(i, "is_active", e.target.checked)} />
                             </div>
                           </td>
                         </tr>

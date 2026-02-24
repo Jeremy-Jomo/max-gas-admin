@@ -6,6 +6,7 @@ export default function AgentListPage() {
   const [agents, setAgents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [q, setQ] = useState("");
   const [tempPassword, setTempPassword] = useState(null);
   const [resetting, setResetting] = useState(null);
 
@@ -44,6 +45,19 @@ export default function AgentListPage() {
 
       {error && <div className="alert alert-danger">{error}</div>}
 
+      <div className="row g-2 align-items-end mb-3">
+        <div className="col-md-6">
+          <label className="form-label small mb-1">Search</label>
+          <input
+            type="text"
+            className="form-control form-control-sm"
+            placeholder="Search by name, store number, phone"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+        </div>
+      </div>
+
       <div className="card border-0 shadow-sm" style={{ borderRadius: "14px" }}>
         <div className="table-responsive">
           <table className="table table-hover mb-0">
@@ -58,14 +72,44 @@ export default function AgentListPage() {
               </tr>
             </thead>
             <tbody>
-              {agents.length === 0 ? (
+              {agents.filter((a) => {
+                const needle = (q || "").trim().toLowerCase();
+                if (!needle) return true;
+                const hay = [
+                  a.full_name,
+                  a.phone,
+                  a.shop_account_number,
+                  a.region,
+                  a.location_name,
+                ]
+                  .filter(Boolean)
+                  .join(" ")
+                  .toLowerCase();
+                return hay.includes(needle);
+              }).length === 0 ? (
                 <tr>
                   <td colSpan="6" className="text-center text-muted py-4">
                     No agents found.
                   </td>
                 </tr>
               ) : (
-                agents.map((agent) => (
+                agents
+                  .filter((a) => {
+                    const needle = (q || "").trim().toLowerCase();
+                    if (!needle) return true;
+                    const hay = [
+                      a.full_name,
+                      a.phone,
+                      a.shop_account_number,
+                      a.region,
+                      a.location_name,
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                      .toLowerCase();
+                    return hay.includes(needle);
+                  })
+                  .map((agent) => (
                   <tr key={agent.id}>
                     <td>{agent.full_name}</td>
                     <td>{agent.phone}</td>

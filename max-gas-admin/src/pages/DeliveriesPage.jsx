@@ -86,7 +86,7 @@ export default function DeliveriesPage() {
                     <td className="small">{d.agent_phone ?? d.agent}</td>
                     <td className="small">
                       {(d.items ?? []).map((i, idx) => (
-                        <span key={idx}>{i.product_sku} x{i.quantity}{idx < d.items.length - 1 ? ", " : ""}</span>
+                        <span key={idx}>{i.product_sku} x{i.qty_delivered ?? i.quantity}{idx < d.items.length - 1 ? ", " : ""}</span>
                       ))}
                       {(!d.items || d.items.length === 0) && "—"}
                     </td>

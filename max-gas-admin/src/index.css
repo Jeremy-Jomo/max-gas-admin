@@ -1,0 +1,19 @@
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .app-sidebar {
+    display: none !important;
+  }
+
+  main {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+
+  .print-area {
+    margin: 0 !important;
+  }
+}
+

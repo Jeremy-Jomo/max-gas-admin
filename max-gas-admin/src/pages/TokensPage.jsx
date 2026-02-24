@@ -101,7 +101,7 @@ export default function TokensPage() {
                 {rows.length === 0 ? (
                   <tr><td colSpan="7" className="text-center text-muted py-4">No tokens found.</td></tr>
                 ) : rows.map((t) => (
-                  <tr key={t.id}>
+                  <tr key={t.code}>
                     <td className="small font-monospace" title={t.code}>{truncateUUID(t.code)}</td>
                     <td className="small">{t.product_sku}</td>
                     <td>

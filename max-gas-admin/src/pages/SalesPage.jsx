@@ -125,8 +125,8 @@ export default function SalesPage() {
                     <td className="small">{s.agent_name ?? s.agent_phone ?? s.agent}</td>
                     <td className="small">{s.customer_phone}</td>
                     <td className="small">{s.product_sku}</td>
-                    <td className="small">{s.quantity}</td>
-                    <td className="small">{Number(s.total_amount ?? s.total).toLocaleString()}</td>
+                    <td className="small">{s.qty ?? s.quantity}</td>
+                    <td className="small">{Number(s.total_amount_kes ?? s.total_amount ?? s.total ?? 0).toLocaleString()}</td>
                     <td>
                       <span className={`badge ${STATUS_BADGE[s.payment_status] ?? "bg-secondary"}`}>
                         {s.payment_status}
